@@ -5,12 +5,12 @@ const Navbar = ({ isAdmin, onLogout }) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const toggleMenu = () => {
-    setMenuOpen(!menuOpen);
+    setMenuOpen((prev) => !prev);
   };
 
   return (
-    <>
-      <nav id="desktop-nav">
+    <header>
+      <nav id="desktop-nav" aria-label="Navegación principal">
         <div className="logo">Dardo Sanchez</div>
         <div>
           <ul className="nav-links">
@@ -29,34 +29,46 @@ const Navbar = ({ isAdmin, onLogout }) => {
         </div>
       </nav>
 
-      <nav id="hamburger-nav">
+      <nav id="hamburger-nav" aria-label="Navegación móvil">
         <div className="logo">Dardo Sanchez</div>
         <div className="hamburger-menu">
-          <div 
-            className={`hamburger-icon ${menuOpen ? 'open' : ''}`} 
+          <button
+            type="button"
+            className={`hamburger-icon ${menuOpen ? 'open' : ''}`}
             onClick={toggleMenu}
+            aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={menuOpen}
           >
             <span></span>
             <span></span>
             <span></span>
-          </div>
-          
+          </button>
+
           <div className={`menu-links ${menuOpen ? 'open' : ''}`}>
-            <li><a href="#about" onClick={toggleMenu}>Sobre mí</a></li>
-            <li><a href="#experience" onClick={toggleMenu}>Experiencia</a></li>
-            <li><a href="#projects" onClick={toggleMenu}>Proyectos</a></li>
-            <li><a href="#contact" onClick={toggleMenu}>Contacto</a></li>
-            {isAdmin && (
-              <li>
-                <a href="#logout" onClick={(e) => { e.preventDefault(); onLogout(); toggleMenu(); }}>
-                  Cerrar Sesión
-                </a>
-              </li>
-            )}
+            <ul>
+              <li><a href="#about" onClick={toggleMenu}>Sobre mí</a></li>
+              <li><a href="#experience" onClick={toggleMenu}>Experiencia</a></li>
+              <li><a href="#projects" onClick={toggleMenu}>Proyectos</a></li>
+              <li><a href="#contact" onClick={toggleMenu}>Contacto</a></li>
+              {isAdmin && (
+                <li>
+                  <a
+                    href="#logout"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onLogout();
+                      toggleMenu();
+                    }}
+                  >
+                    Cerrar Sesión
+                  </a>
+                </li>
+              )}
+            </ul>
           </div>
         </div>
       </nav>
-    </>
+    </header>
   );
 };
 

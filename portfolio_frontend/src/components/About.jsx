@@ -1,16 +1,18 @@
 import PropTypes from 'prop-types';
+import { optimizeCloudinaryUrl } from '../utils/cloudinary';
 
 const About = ({ data }) => {
   return (
     <section id="about">
       <p className="section__text__p1">Conocé un poco más</p>
-      <h1 className="title">Sobre mí</h1>
+      <h2 className="title">Sobre mí</h2>
       <div className="section-container">
         <div className="section__pic-container">
           <img
-            src={data.imageAbout}
-            alt="Profile picture"
+            src={optimizeCloudinaryUrl(data.imageAbout, 600)}
+            alt="Foto sobre mí de Dardo Sanchez"
             className="about-pic"
+            loading="lazy"
           />
         </div>
 
@@ -19,7 +21,7 @@ const About = ({ data }) => {
             <div className="details-container">
               <img src="/assets/experience.png" alt="Experiencia" className="icon" />
               <h3>Experiencia</h3>
-              <p>Más de 3 años <br />Desarrollador FullStack</p>
+              <p>Más de 3 años <br />Desarrollador Full Stack</p>
             </div>
             <div className="details-container">
               <img src="/assets/education.png" alt="Educación" className="icon" />
@@ -36,15 +38,17 @@ const About = ({ data }) => {
           </div>
         </div>
       </div>
-      <img src="/assets/arrow.png" alt="Arrow icon" className="icon arrow" onClick={() => location.href = './#experience'} />
+      <a href="#experience" aria-label="Ir a Experiencia" className="arrow-link">
+        <img src="/assets/arrow.png" alt="" className="icon arrow" />
+      </a>
     </section>
   );
 };
 
 About.propTypes = {
   data: PropTypes.shape({
-    imageAbout: PropTypes.string
-  }).isRequired
+    imageAbout: PropTypes.string,
+  }).isRequired,
 };
 
 export default About;

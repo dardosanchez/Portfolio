@@ -1,45 +1,41 @@
 import PropTypes from 'prop-types';
+import { optimizeCloudinaryUrl } from '../utils/cloudinary';
 
 const Hero = ({ data, isAdmin, onEditProfile }) => {
   return (
     <section id="profile">
       <div className="section__pic-container">
-        <img 
-            src={data.imagen} 
-            alt={`${data.name} profile picture`} 
-            className="hero-img" 
-            style={{ borderRadius: '50%', objectFit: 'cover' }} 
+        <img
+          src={optimizeCloudinaryUrl(data.imagen, 600)}
+          alt={`Foto de perfil de ${data.name}`}
+          className="hero-img"
+          fetchPriority="high"
         />
       </div>
       <div className="section__text">
         <p className="section__text__p1">Hola, soy</p>
         <h1 className="title">{data.name}</h1>
         <p className="section__text__p2">{data.cargo}</p>
-        
+
         <div className="btn-container">
-          <a 
-            href={data.curriculum} 
-            target="_blank" 
-            rel="noopener noreferrer" 
+          <a
+            href={data.curriculum}
+            target="_blank"
+            rel="noopener noreferrer"
             className="btn btn-color-2"
-            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
           >
             Descargar CV
           </a>
-          
-          <a 
-            href="#contact" 
-            className="btn btn-color-1"
-            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
-          >
+
+          <a href="#contact" className="btn btn-color-1">
             Contacto
           </a>
 
           {isAdmin && (
-            <button 
-              onClick={onEditProfile} 
+            <button
+              type="button"
+              onClick={onEditProfile}
               className="btn btn-color-1 admin-edit-btn"
-              style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#353535', color: '#white' }}
             >
               Editar Perfil
             </button>
@@ -47,20 +43,24 @@ const Hero = ({ data, isAdmin, onEditProfile }) => {
         </div>
 
         <div id="socials-container">
-          <img 
-            src="/assets/linkedin.png" 
-            alt="LinkedIn" 
-            className="icon"
-            onClick={() => window.open(data.linkedin, '_blank')}
-            style={{ cursor: 'pointer' }}
-          />
-          <img 
-            src="/assets/github.png" 
-            alt="Github" 
-            className="icon"
-            onClick={() => window.open(data.github, '_blank')}
-            style={{ cursor: 'pointer' }}
-          />
+          <a
+            href={data.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Perfil de LinkedIn"
+            className="social-link"
+          >
+            <img src="/assets/linkedin.png" alt="LinkedIn" className="icon" />
+          </a>
+          <a
+            href={data.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Perfil de GitHub"
+            className="social-link"
+          >
+            <img src="/assets/github.png" alt="GitHub" className="icon" />
+          </a>
         </div>
       </div>
     </section>
@@ -74,7 +74,7 @@ Hero.propTypes = {
     cargo: PropTypes.string,
     curriculum: PropTypes.string,
     linkedin: PropTypes.string,
-    github: PropTypes.string
+    github: PropTypes.string,
   }).isRequired,
   isAdmin: PropTypes.bool,
   onEditProfile: PropTypes.func,

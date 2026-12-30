@@ -1,9 +1,9 @@
 import PropTypes from 'prop-types';
 
-const Footer = ({ data, isAdmin, onLogout, onLoginClick }) => {
+const Footer = ({ data, isAdmin, onLogout }) => {
   return (
     <footer>
-      <nav>
+      <nav aria-label="Navegación pie de página">
         <div className="nav-links-container">
           <ul className="nav-links">
             <li><a href="#about">Sobre mí</a></li>
@@ -13,23 +13,15 @@ const Footer = ({ data, isAdmin, onLogout, onLoginClick }) => {
           </ul>
         </div>
       </nav>
-      <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', marginTop: '1rem', color: 'rgb(85, 85, 85)' }}>
-        Copyright &#169; 2026 {data.name} 
-        <span>•</span>
-        {isAdmin ? (
-          <span 
-            onClick={onLogout} 
-            style={{ cursor: 'pointer', textDecoration: 'underline' }}
-          >
-            Salir
-          </span>
-        ) : (
-          <span 
-            onClick={onLoginClick} 
-            style={{ cursor: 'pointer', textDecoration: 'underline' }}
-          >
-            Admin
-          </span>
+      <p className="footer-copy">
+        Copyright &#169; {new Date().getFullYear()} {data.name}
+        {isAdmin && (
+          <>
+            <span>•</span>
+            <button type="button" onClick={onLogout} className="footer-logout-btn">
+              Salir
+            </button>
+          </>
         )}
       </p>
     </footer>
@@ -38,11 +30,10 @@ const Footer = ({ data, isAdmin, onLogout, onLoginClick }) => {
 
 Footer.propTypes = {
   data: PropTypes.shape({
-    name: PropTypes.string
+    name: PropTypes.string,
   }).isRequired,
   isAdmin: PropTypes.bool,
   onLogout: PropTypes.func,
-  onLoginClick: PropTypes.func,
 };
 
 export default Footer;
