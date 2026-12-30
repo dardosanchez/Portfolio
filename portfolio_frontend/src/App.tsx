@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import About from './components/About';
-import Experience from './components/Experience';
+import AboutBento from './components/AboutBento';
+import TechStack from './components/TechStack';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
@@ -10,21 +10,35 @@ import LoginModal from './components/LoginModal';
 import ProfileModal from './components/ProfileModal';
 import ProjectModal from './components/ProjectModal';
 import { API_URL } from './config';
+import type { Profile, Project, Theme } from './types/portfolio';
 import { FALLBACK_PROFILE, FALLBACK_PROJECTS } from './utils/fallbackData';
-import './style.css';
-import './mediaqueries.css';
 
-function App() {
-  const [perfil, setPerfil] = useState(null);
-  const [proyectos, setProyectos] = useState([]);
+function getInitialTheme(): Theme {
+  if (typeof window === 'undefined') return 'dark';
+  return localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+}
+
+export default function App() {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [perfil, setPerfil] = useState<Profile | null>(null);
+  const [proyectos, setProyectos] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Administration state
-  const [isAdmin, setIsAdmin] = useState(!!localStorage.getItem('token'));
+  const [isAdmin, setIsAdmin] = useState(() => Boolean(localStorage.getItem('token')));
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isProjectOpen, setIsProjectOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    localStorage.setItem('theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,19 +47,15 @@ function App() {
     Promise.all([
       fetch(`${API_URL}/profile/all`, { signal: controller.signal }).then((res) => {
         if (!res.ok) throw new Error('Error al obtener perfil');
-        return res.json();
+        return res.json() as Promise<Profile[]>;
       }),
       fetch(`${API_URL}/proyect/all`, { signal: controller.signal }).then((res) => {
         if (!res.ok) throw new Error('Error al obtener proyectos');
-        return res.json();
+        return res.json() as Promise<Project[]>;
       }),
     ])
       .then(([perfilData, proyectosData]) => {
-        if (perfilData && perfilData.length > 0) {
-          setPerfil(perfilData[0]);
-        } else {
-          setPerfil(FALLBACK_PROFILE);
-        }
+        setPerfil(perfilData && perfilData.length > 0 ? perfilData[0] : FALLBACK_PROFILE);
         setProyectos(
           Array.isArray(proyectosData) && proyectosData.length > 0
             ? proyectosData
@@ -69,7 +79,7 @@ function App() {
     };
   }, []);
 
-  // Acceso oculto al panel Admin: ruta /admin, hash #admin o atajo Ctrl + Shift + A
+  // Hidden Admin Access: /admin, #admin, or Ctrl + Shift + A
   useEffect(() => {
     const checkAdminRoute = () => {
       const path = window.location.pathname.toLowerCase();
@@ -84,7 +94,7 @@ function App() {
       }
     };
 
-    const handleKeyDown = (e) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
         e.preventDefault();
         if (!localStorage.getItem('token')) {
@@ -102,82 +112,89 @@ function App() {
     };
   }, []);
 
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('token');
     setIsAdmin(false);
   };
 
-  const handleProfileUpdate = (updatedProfile) => {
-    setPerfil(updatedProfile);
-  };
-
-  const handleProjectUpdate = (project, isEdit) => {
+  const handleProjectUpdate = (project: Project, isEdit: boolean) => {
     if (isEdit) {
-      setProyectos(proyectos.map((p) => (p.id === project.id ? project : p)));
+      setProyectos((prev) => prev.map((p) => (p.id === project.id ? project : p)));
     } else {
-      setProyectos([...proyectos, project]);
+      setProyectos((prev) => [...prev, project]);
     }
   };
 
-  const handleDeleteProject = async (id) => {
+  const handleDeleteProject = async (id: number) => {
     if (!window.confirm('¿Estás seguro de que deseas eliminar este proyecto?')) return;
     const token = localStorage.getItem('token');
     try {
       const response = await fetch(`${API_URL}/proyect/delete/${id}`, {
         method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Error al eliminar el proyecto');
-      setProyectos(proyectos.filter((p) => p.id !== id));
+      setProyectos((prev) => prev.filter((p) => p.id !== id));
     } catch (err) {
-      alert(err.message || 'Error de conexión');
+      alert(err instanceof Error ? err.message : 'Error de conexión');
     }
   };
 
   if (loading || !perfil) {
     return (
-      <div className="loading-container">
-        <div className="spinner"></div>
-        <p className="loading-text">Cargando Portfolio...</p>
+      <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 dark:bg-[#09090b]">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-zinc-300 border-t-sky-500 dark:border-zinc-800 dark:border-t-sky-400" />
+        <p className="mt-4 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+          Cargando portfolio...
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="App">
-      <Navbar isAdmin={isAdmin} onLogout={handleLogout} />
+    <div className="relative min-h-screen bg-zinc-50 text-zinc-900 transition-colors duration-200 dark:bg-[#09090b] dark:text-zinc-100">
+      {/* Subtle architectural backdrop */}
+      <div className="bg-tech-grid pointer-events-none fixed inset-0 opacity-70 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_80%)]" />
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_75%_50%_at_50%_-15%,rgba(14,165,233,0.14),transparent)] dark:bg-[radial-gradient(ellipse_75%_50%_at_50%_-15%,rgba(56,189,248,0.14),transparent)]" />
 
-      <main>
-        <Hero
-          data={perfil}
+      <div className="relative z-10">
+        <Navbar
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
           isAdmin={isAdmin}
-          onEditProfile={() => setIsProfileOpen(true)}
+          onLogout={handleLogout}
         />
 
-        <About data={perfil} />
+        <main>
+          <Hero
+            data={perfil}
+            isAdmin={isAdmin}
+            onEditProfile={() => setIsProfileOpen(true)}
+          />
+          <AboutBento data={perfil} />
+          <TechStack />
+          <Projects
+            data={proyectos}
+            isAdmin={isAdmin}
+            onAddProject={() => {
+              setSelectedProject(null);
+              setIsProjectOpen(true);
+            }}
+            onEditProject={(project) => {
+              setSelectedProject(project);
+              setIsProjectOpen(true);
+            }}
+            onDeleteProject={handleDeleteProject}
+          />
+          <Contact data={perfil} />
+        </main>
 
-        <Experience />
-
-        <Projects
-          data={proyectos}
-          isAdmin={isAdmin}
-          onAddProject={() => {
-            setSelectedProject(null);
-            setIsProjectOpen(true);
-          }}
-          onEditProject={(project) => {
-            setSelectedProject(project);
-            setIsProjectOpen(true);
-          }}
-          onDeleteProject={handleDeleteProject}
-        />
-
-        <Contact data={perfil} />
-      </main>
-
-      <Footer data={perfil} isAdmin={isAdmin} onLogout={handleLogout} />
+        <Footer data={perfil} isAdmin={isAdmin} onLogout={handleLogout} />
+      </div>
 
       {/* Admin Modals */}
       <LoginModal
@@ -190,7 +207,7 @@ function App() {
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         profileData={perfil}
-        onUpdate={handleProfileUpdate}
+        onUpdate={setPerfil}
       />
 
       <ProjectModal
@@ -202,5 +219,3 @@ function App() {
     </div>
   );
 }
-
-export default App;

@@ -1,16 +1,24 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dardo Sanchez | Desarrollador Full Stack</title>
     <meta
       name="description"
-      content="Portfolio de Dardo Sanchez, estudiante de Ingeniería en Sistemas y Desarrollador Full Stack especializado en Java, Spring Boot, React, MySQL y Docker."
+      content="Portfolio de Dardo Sanchez, estudiante de Ingeniería en Sistemas y Desarrollador Full Stack especializado en Java, Spring Boot, React, TypeScript, MySQL y Docker."
     />
     <meta name="author" content="Dardo Sanchez" />
     <link rel="canonical" href="https://www.dardosanchez.com.ar/" />
     <link rel="icon" type="image/x-icon" href="/assets/icono.ico" />
+
+    <!-- Fonts: Plus Jakarta Sans + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
 
     <!-- Open Graph / Redes Sociales -->
     <meta property="og:type" content="website" />
@@ -19,7 +27,7 @@
     <meta property="og:title" content="Dardo Sanchez | Desarrollador Full Stack" />
     <meta
       property="og:description"
-      content="Desarrollador Full Stack especializado en arquitecturas escalables y APIs con Java y Spring Boot, e interfaces modernas con React."
+      content="Desarrollador Full Stack especializado en arquitecturas escalables y APIs con Java y Spring Boot, interfaces modernas con React/TypeScript e infraestructura Docker."
     />
     <meta
       property="og:image"
@@ -31,15 +39,27 @@
     <meta name="twitter:title" content="Dardo Sanchez | Desarrollador Full Stack" />
     <meta
       name="twitter:description"
-      content="Portfolio de Dardo Sanchez — Java, Spring Boot, React, MySQL y Docker."
+      content="Portfolio de Dardo Sanchez — Java, Spring Boot, React, TypeScript, MySQL y Docker."
     />
     <meta
       name="twitter:image"
       content="https://res.cloudinary.com/dptiml2aw/image/upload/f_auto,q_auto,w_800/v1798086310/tfbbahewhsokivkaosmf.jpg"
     />
+
+    <!-- Prevent theme flash: default to dark unless user explicitly chose light -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
   </head>
-  <body>
+  <body class="bg-zinc-50 text-zinc-900 antialiased selection:bg-sky-500/20 selection:text-sky-600 dark:bg-[#09090b] dark:text-zinc-100 dark:selection:text-sky-300">
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
